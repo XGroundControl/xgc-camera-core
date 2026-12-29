@@ -1,0 +1,14 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-camera-contract",
+  "provides": [
+    {
+      "id": "camera.optical-pose",
+      "major": 1,
+      "definition": "src/xgc_camera_contract/extrinsic_resolver.py",
+      "test": "test/test_optical_pose.py",
+      "artifact": "python3-xgc-camera-contract"
+    }
+  ],
+  "consumes": []
+}

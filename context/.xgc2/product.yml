@@ -1,0 +1,26 @@
+schema: xgc2.product.v1
+id: xgc-camera-contract
+name: XGC Camera Contract
+version: 1.0.0-2
+kind: toolchain-apt
+summary: Portable camera data validation and optical transforms for Python 3.
+apt:
+  distribution: focal
+  install: [python3-xgc-camera-contract]
+  packages: [python3-xgc-camera-contract]
+  depends: [python3, python3-numpy, python3-yaml]
+usage:
+  install: sudo apt install python3-xgc-camera-contract
+  smoke_test: python3 -c 'import xgc_camera_contract.pinned'
+ownership:
+  paths: [/usr/lib/python3/dist-packages/xgc_camera_contract]
+release:
+  repository: XGroundControl/xgc-camera-core
+  ref: main
+  artifact_source: release
+  workflow: camera-contract-release.yml
+  ci_workflow: camera-contract-ci.yml
+  requires: []
+  dependency_policy: {}
+  apt_versions:
+    focal: 1.0.0-2

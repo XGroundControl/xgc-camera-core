@@ -1,0 +1,21 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-camera-core",
+  "provides": [
+    {
+      "id": "camera.native-headers",
+      "major": 1,
+      "definition": "include/xgc2/camera/camera.hpp",
+      "test": "test/camera_test.cpp",
+      "artifact": "libxgc-camera-dev"
+    },
+    {
+      "id": "camera.native-runtime",
+      "major": 1,
+      "definition": "include/xgc2/camera/camera.hpp",
+      "test": "test/camera_test.cpp",
+      "artifact": "libxgc-camera0"
+    }
+  ],
+  "consumes": []
+}

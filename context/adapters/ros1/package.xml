@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>xgc_camera_ros1</name>
+  <version>1.0.0</version>
+  <description>Read and apply immutable camera poses and report published transforms.</description>
+  <maintainer email="maintainers@xgroundcontrol.com">XGC</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>python3</exec_depend>
+  <exec_depend>python3-xgc-camera-contract</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+</package>

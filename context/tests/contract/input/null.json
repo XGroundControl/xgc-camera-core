@@ -1,0 +1,1 @@
+{"id":"world","calibration":{"intrinsicAssetJson":"null","extrinsicPinJson":"null","extrinsicAssetJson":"null"},"endpoints":{"camera":"","media":""},"ports":{"rtp":0,"mediaControl":0,"mediaIce":0,"calibrationIntrinsicHttp":0,"calibrationExtrinsicHttp":0}}

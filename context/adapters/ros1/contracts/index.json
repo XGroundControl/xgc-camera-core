@@ -1,0 +1,30 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-camera-context-ros1",
+  "provides": [
+    {
+      "id": "camera.ros1-context",
+      "major": 1,
+      "definition": "src/xgc_camera_ros1/context.py",
+      "test": "test/test_pinned.py",
+      "artifact": "ros-noetic-xgc-camera-context"
+    }
+  ],
+  "consumes": [
+    {
+      "id": "camera.optical-pose",
+      "major": 1,
+      "owner": "xgc-camera-contract",
+      "phases": [
+        "runtime"
+      ],
+      "callsite": "scripts/resolve_camera_context.py",
+      "test": "test/test_pinned.py",
+      "minimum": "python3-xgc-camera-contract",
+      "surface": "client",
+      "whole_product": false,
+      "install": "required",
+      "release": "verify"
+    }
+  ]
+}
