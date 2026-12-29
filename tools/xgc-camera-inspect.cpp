@@ -1,5 +1,5 @@
-#include <xgc2/camera/camera.hpp>
-#include <xgc2/camera/version.hpp>
+#include <xgc/camera/camera.hpp>
+#include <xgc/camera/version.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace camera = xgc2::camera;
+namespace camera = xgc::camera;
 
 namespace {
 
@@ -21,8 +21,8 @@ struct Options {
 };
 
 void usage(std::ostream &output) {
-  output << "xgc2-camera-inspect " << XGC2_CAMERA_VERSION_STRING << "\n"
-         << "Usage: xgc2-camera-inspect [options]\n"
+  output << "xgc-camera-inspect " << XGC_CAMERA_VERSION_STRING << "\n"
+         << "Usage: xgc-camera-inspect [options]\n"
          << "  --device PATH            V4L2 device (default /dev/video0)\n"
          << "  --synthetic              use deterministic CI backend\n"
          << "  --format FORMAT          mjpeg,h264,yuyv,uyvy,rgb24,bgr24,nv12,grey\n"

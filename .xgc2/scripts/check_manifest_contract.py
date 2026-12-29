@@ -39,7 +39,9 @@ def main() -> int:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    product_file = SCRIPT_DIR.parent / "product.yml"
+    product_file = SCRIPT_DIR.parent / "release.yml"
+    if not product_file.is_file():
+        product_file = SCRIPT_DIR.parent / "product.yml"
     version, = [line.split()[1] for line in product_file.read_text().splitlines()
                 if line.startswith("version: ")]
     with tempfile.TemporaryDirectory(prefix="xgc2-camera-manifest-") as directory:
@@ -47,7 +49,7 @@ def main() -> int:
         deb_dir = root / "debs"
         output_dir = root / "manifests"
         deb_dir.mkdir()
-        names = ("libxgc-camera0", "libxgc-camera-dev")
+        names = ("libxgc-camera1", "libxgc-camera-dev")
         for name in names:
             (deb_dir / f"{name}_{version}~focal_amd64.deb").write_bytes(name.encode())
         fields = {"Version": f"{version}~focal", "Architecture": "amd64"}

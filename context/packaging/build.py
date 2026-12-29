@@ -56,7 +56,7 @@ Version: {version}
 Architecture: all
 Section: python
 Priority: optional
-Maintainer: XGC <maintainers@xgroundcontrol.com>
+Maintainer: XGroundControl Maintainers <apt@xgroundcontrol.com>
 Depends: {', '.join(metadata['apt']['depends'])}
 Description: {metadata['summary']}
 """)

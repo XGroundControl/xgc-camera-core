@@ -3,8 +3,8 @@ exec_prefix=${prefix}
 libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
 includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
 
-Name: xgc2-camera
-Description: ROS-independent XGC2 V4L2 camera capture library
+Name: xgc-camera
+Description: ROS-independent XGC V4L2 camera capture library
 Version: @PROJECT_VERSION@
-Libs: -L${libdir} -lxgc2_camera
+Libs: -L${libdir} -lxgc_camera
 Cflags: -I${includedir}

@@ -1,7 +1,7 @@
 schema: xgc2.product.v1
 id: xgc-camera-contract
 name: XGC Camera Contract
-version: 1.0.0-2
+version: 1.0.0-3
 kind: toolchain-apt
 summary: Portable camera data validation and optical transforms for Python 3.
 apt:
@@ -23,4 +23,4 @@ release:
   requires: []
   dependency_policy: {}
   apt_versions:
-    focal: 1.0.0-2
+    focal: 1.0.0-3

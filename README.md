@@ -1,7 +1,7 @@
 # Camera Core
 
 Capture video on Linux with the C++14 V4L2 library. The runtime package
-is **libxgc-camera0**. The **libxgc-camera-dev** package adds the headers,
+is **libxgc-camera1**. The **libxgc-camera-dev** package adds the headers,
 CMake target, pkg-config file and inspection tool.
 
 ## Test without a camera
@@ -16,14 +16,14 @@ cmake --build build
 After installing the development package, try synthetic capture.
 
 ```sh
-xgc2-camera-inspect --synthetic --format nv12 --mode multi --width 16 --height 8 --fps 100 --capture 2
+xgc-camera-inspect --synthetic --format nv12 --mode multi --width 16 --height 8 --fps 100 --capture 2
 ```
 
 ## Link a CMake application
 
 ```cmake
-find_package(xgc2_camera REQUIRED CONFIG)
-target_link_libraries(my_capture PRIVATE xgc2::camera)
+find_package(xgc_camera REQUIRED CONFIG)
+target_link_libraries(my_capture PRIVATE xgc::camera)
 ```
 
 Keep each frame alive while reading its buffers. Run start, read and stop

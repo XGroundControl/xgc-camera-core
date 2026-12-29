@@ -6,7 +6,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${repo_root}"
 
 for script in .xgc2/scripts/*.sh; do bash -n "$script"; done
-export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-/tmp/xgc2-camera-core-pycache}"
+export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-/tmp/xgc-camera-core-pycache}"
 python3 -m py_compile \
   .xgc2/scripts/check_manifest_contract.py \
   .xgc2/scripts/xgc2_artifact_manifest.py
@@ -26,12 +26,20 @@ if [[ -n "${generated}" ]]; then
   exit 1
 fi
 
+metadata=.xgc2/product.yml
+workflows=.github/workflows
+if [[ -f .xgc2/release.yml ]]; then
+  [[ ! -e "$metadata" ]] || { echo "ambiguous descriptor" >&2; exit 1; }
+  metadata=.xgc2/release.yml
+  workflows=.xgc2/release/workflows
+fi
+
 required_files=(
   .clang-format
   .clang-tidy
-  .github/workflows/ci.yml
-  .github/workflows/release.yml
-  .xgc2/product.yml
+  "${workflows}/ci.yml"
+  "${workflows}/release.yml"
+  "${metadata}"
   .xgc2/scripts/build_deb.sh
   .xgc2/scripts/check_cpp_quality.sh
   .xgc2/scripts/check_manifest_contract.py
@@ -41,16 +49,16 @@ required_files=(
   CMakeLists.txt
   LICENSE
   README.md
-  cmake/xgc2_cameraConfig.cmake.in
-  include/xgc2/camera/camera.hpp
-  include/xgc2/camera/version.hpp
-  pkgconfig/xgc2-camera.pc.in
+  cmake/xgc_cameraConfig.cmake.in
+  include/xgc/camera/camera.hpp
+  include/xgc/camera/version.hpp
+  pkgconfig/xgc-camera.pc.in
   src/camera.cpp
   src/internal.hpp
   src/synthetic_camera.cpp
   src/v4l2_camera.cpp
   test/camera_test.cpp
-  tools/xgc2-camera-inspect.cpp
+  tools/xgc-camera-inspect.cpp
 )
 for file in "${required_files[@]}"; do
   if [[ ! -f "${file}" ]]; then
@@ -69,29 +77,34 @@ if grep -R -n -E \
   echo "camera core must remain independent of ROS and Catkin" >&2
   exit 1
 fi
-if ! grep -q 'add_library(xgc2::camera ALIAS xgc2_camera)' CMakeLists.txt; then
-  echo "missing build-tree xgc2::camera target" >&2
+if ! grep -q 'add_library(xgc::camera ALIAS xgc_camera)' CMakeLists.txt; then
+  echo "missing build-tree xgc::camera target" >&2
   exit 1
 fi
-if ! grep -q 'NAMESPACE xgc2::' CMakeLists.txt; then
-  echo "missing installed xgc2:: target namespace" >&2
+if ! grep -q 'NAMESPACE xgc::' CMakeLists.txt; then
+  echo "missing installed xgc:: target namespace" >&2
   exit 1
 fi
-grep -q '^  distribution: bionic,focal,jammy,noble$' .xgc2/product.yml
-version="$(awk '/^version: / { print $2 }' .xgc2/product.yml)"
+if grep -R -n -E 'xgc2_camera|xgc2::camera|xgc2/camera|xgc2-camera|libxgc-camera0' \
+  CMakeLists.txt cmake include pkgconfig src tools test contracts README.md "${metadata}" 2>/dev/null; then
+  echo "retired xgc2 camera SDK identifier remains in public surface" >&2
+  exit 1
+fi
+grep -q '^  distribution: bionic,focal,jammy,noble$' "${metadata}"
+version="$(awk '/^version: / { print $2 }' "${metadata}")"
 dpkg --validate-version "$version"
 for suite in bionic focal jammy noble; do
-  grep -Fxq "    $suite: $version~$suite" .xgc2/product.yml
+  grep -Fxq "    $suite: $version~$suite" "${metadata}"
 done
 grep -q 'libgcc1 | libgcc-s1' .xgc2/scripts/build_deb.sh
-grep -q 'xgc2-build-bionic-dev:1.0.0' .github/workflows/ci.yml
-grep -q 'xgc2-build-bionic-dev:1.0.0' .github/workflows/release.yml
+grep -q 'xgc2-build-bionic-dev:1.0.0' "${workflows}/ci.yml"
+grep -q 'xgc2-build-bionic-dev:1.0.0' "${workflows}/release.yml"
 if grep -En -- 'cmake[[:space:]]+-[SB][[:space:]]' \
   .xgc2/scripts/build_deb.sh \
   .xgc2/scripts/smoke_test_installed.sh \
   .xgc2/scripts/check_cpp_quality.sh \
-  .github/workflows/ci.yml \
-  .github/workflows/release.yml \
+  "${workflows}/ci.yml" \
+  "${workflows}/release.yml" \
   README.md; then
   echo "CMake 3.10 on Bionic does not support source-dir / binary-dir flags; configure from the build directory" >&2
   exit 1

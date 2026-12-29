@@ -4,5 +4,5 @@ Checks: >
   performance-*,
   portability-*
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*(include/xgc2/camera|src|tools|test).*'
+HeaderFilterRegex: '.*(include/xgc/camera|src|tools|test).*'
 FormatStyle: file

@@ -1,12 +1,12 @@
 #pragma once
 
-#include <xgc2/camera/camera.hpp>
+#include <xgc/camera/camera.hpp>
 
 #include <functional>
 #include <memory>
 #include <vector>
 
-namespace xgc2 {
+namespace xgc {
 namespace camera {
 
 struct Frame::Impl {
@@ -42,4 +42,4 @@ TimestampClock timestamp_clock_from_v4l2_flags(std::uint32_t flags) noexcept;
 TimestampReference timestamp_reference_from_v4l2_flags(std::uint32_t flags) noexcept;
 
 } // namespace camera
-} // namespace xgc2
+} // namespace xgc

@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace xgc2 {
+namespace xgc {
 namespace camera {
 
 enum class BackendKind {
@@ -187,4 +187,4 @@ CaptureMode capture_mode_from_string(const std::string &value);
 PixelFormat pixel_format_from_string(const std::string &value);
 
 } // namespace camera
-} // namespace xgc2
+} // namespace xgc

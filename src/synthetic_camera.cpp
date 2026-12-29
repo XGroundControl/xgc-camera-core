@@ -7,7 +7,7 @@
 #include <thread>
 #include <utility>
 
-namespace xgc2 {
+namespace xgc {
 namespace camera {
 namespace {
 
@@ -36,7 +36,7 @@ std::uint32_t stride_for(PixelFormat format, std::uint32_t width) {
 
 Capabilities make_capabilities() {
   Capabilities result;
-  result.driver = "xgc2-synthetic";
+  result.driver = "xgc-synthetic";
   result.card = "Deterministic CI camera";
   result.bus_info = "synthetic:0";
   result.streaming = true;
@@ -219,4 +219,4 @@ std::unique_ptr<Camera> make_synthetic_camera(const CaptureConfig &config) {
 }
 
 } // namespace camera
-} // namespace xgc2
+} // namespace xgc

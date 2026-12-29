@@ -7,13 +7,13 @@ build_dir="${XGC2_CAMERA_QUALITY_BUILD_DIR:-${repo_root}/.ci/cpp-quality}"
 cd "${repo_root}"
 
 sources=(
-  include/xgc2/camera/camera.hpp
-  include/xgc2/camera/version.hpp
+  include/xgc/camera/camera.hpp
+  include/xgc/camera/version.hpp
   src/camera.cpp
   src/internal.hpp
   src/synthetic_camera.cpp
   src/v4l2_camera.cpp
-  tools/xgc2-camera-inspect.cpp
+  tools/xgc-camera-inspect.cpp
   test/camera_test.cpp
 )
 
@@ -48,4 +48,4 @@ cppcheck \
   -I include \
   src tools test
 
-echo "XGC2 camera core C++ quality checks passed."
+echo "XGC camera core C++ quality checks passed."

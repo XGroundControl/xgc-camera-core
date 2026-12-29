@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-namespace xgc2 {
+namespace xgc {
 namespace camera {
 namespace {
 
@@ -820,4 +820,4 @@ Capabilities enumerate_v4l2(const std::string &device) {
 }
 
 } // namespace camera
-} // namespace xgc2
+} // namespace xgc

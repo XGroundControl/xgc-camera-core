@@ -1,4 +1,4 @@
-#include <xgc2/camera/camera.hpp>
+#include <xgc/camera/camera.hpp>
 
 #include "internal.hpp"
 
@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace camera = xgc2::camera;
+namespace camera = xgc::camera;
 
 namespace {
 
@@ -167,7 +167,7 @@ int main() {
     test_single_plane_capture();
     test_multi_plane_nv12();
     test_timeout_and_validation();
-    std::cout << "xgc2_camera tests passed\n";
+    std::cout << "xgc_camera tests passed\n";
     return 0;
   } catch (const std::exception &error) {
     std::cerr << "test failure: " << error.what() << '\n';

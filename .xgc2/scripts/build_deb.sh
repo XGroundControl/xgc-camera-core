@@ -6,7 +6,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/../.." && pwd)"
 
 package_name="libxgc-camera-dev"
-runtime_name="libxgc-camera0"
+runtime_name="libxgc-camera1"
 package_distribution="${PACKAGE_DISTRIBUTION:-}"
 build_dir="${XGC2_CAMERA_BUILD_DIR:-${repo_root}/.ci/build}"
 stage_dir="${XGC2_CAMERA_STAGE_DIR:-${repo_root}/.ci/stage}"
@@ -16,9 +16,14 @@ runtime_root="${pkg_root}.runtime"
 arch="$(dpkg --print-architecture)"
 multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
 
+metadata="${repo_root}/.xgc2/product.yml"
+if [[ -f "${repo_root}/.xgc2/release.yml" ]]; then
+  [[ ! -e "${metadata}" ]] || { echo "ambiguous descriptor" >&2; exit 1; }
+  metadata="${repo_root}/.xgc2/release.yml"
+fi
+
 product_version() {
-  awk -F': *' '/^version:/ {print $2; exit}' \
-    "${repo_root}/.xgc2/product.yml"
+  awk -F': *' '/^version:/ {print $2; exit}' "${metadata}"
 }
 
 package_base_version="${PACKAGE_BASE_VERSION:-$(product_version)}"
@@ -60,8 +65,8 @@ mkdir -p "${build_dir}" "${output_dir}"
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG" \
-    -DXGC2_CAMERA_BUILD_TESTING=OFF \
-    -DXGC2_CAMERA_BUILD_TOOLS=ON \
+    -DXGC_CAMERA_BUILD_TESTING=OFF \
+    -DXGC_CAMERA_BUILD_TOOLS=ON \
     "${repo_root}"
 )
 cmake --build "${build_dir}" -- -j"${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}"
@@ -72,30 +77,31 @@ mkdir -p "${pkg_root}/DEBIAN" \
 cp -a "${stage_dir}/usr" "${pkg_root}/"
 
 libdir="/usr/lib/${multiarch}"
-abi="libxgc2_camera.so.0"
+abi="libxgc_camera.so.1"
 test -L "${pkg_root}${libdir}/${abi}"
 real="$(readlink "${pkg_root}${libdir}/${abi}")"
-[[ "$real" == "$abi".* && "$real" != */* ]]
+[[ "$real" == libxgc_camera.so.* && "$real" != "$abi" && "$real" != */* ]]
 test -f "${pkg_root}${libdir}/$real"
 test ! -L "${pkg_root}${libdir}/$real"
-test "$(readlink "${pkg_root}${libdir}/libxgc2_camera.so")" = "$abi"
-test -f "${pkg_root}/usr/include/xgc2/camera/camera.hpp"
-test -f "${pkg_root}${libdir}/cmake/xgc2_camera/xgc2_cameraConfig.cmake"
-test -f "${pkg_root}${libdir}/pkgconfig/xgc2-camera.pc"
-test -x "${pkg_root}/usr/bin/xgc2-camera-inspect"
+test "$(readlink "${pkg_root}${libdir}/libxgc_camera.so")" = "$abi"
+test -f "${pkg_root}/usr/include/xgc/camera/camera.hpp"
+test -f "${pkg_root}/usr/include/xgc/camera/version.hpp"
+test -f "${pkg_root}${libdir}/cmake/xgc_camera/xgc_cameraConfig.cmake"
+test -f "${pkg_root}${libdir}/pkgconfig/xgc-camera.pc"
+test -x "${pkg_root}/usr/bin/xgc-camera-inspect"
 
 # The major SONAME and its implementation belong to the runtime. The
 # unversioned linker symlink, inspector and CMake exports stay with the SDK.
 mkdir -p "${runtime_root}${libdir}" "${runtime_root}/DEBIAN"
 mv "${pkg_root}${libdir}/$abi" "${pkg_root}${libdir}/$real" "${runtime_root}${libdir}/"
-strip --strip-unneeded "${runtime_root}${libdir}/$real" "${pkg_root}/usr/bin/xgc2-camera-inspect"
+strip --strip-unneeded "${runtime_root}${libdir}/$real" "${pkg_root}/usr/bin/xgc-camera-inspect"
 soname="$(LC_ALL=C readelf -d "${runtime_root}${libdir}/$real")"
 grep -Fq "Library soname: [$abi]" <<<"$soname"
 for pair in "${pkg_root}:${package_name}" "${runtime_root}:${runtime_name}"; do
   install -Dm0644 "${repo_root}/LICENSE" "${pair%:*}/usr/share/doc/${pair##*:}/copyright"
 done
 
-cat >"${runtime_root}/DEBIAN/control" <<EOF
+cat >"${runtime_root}/DEBIAN/control" <<CTL
 Package: ${runtime_name}
 Version: ${version}
 Section: libs
@@ -103,16 +109,13 @@ Priority: optional
 Architecture: ${arch}
 Maintainer: XGroundControl Maintainers <apt@xgroundcontrol.com>
 Depends: libc6, libgcc1 | libgcc-s1, libstdc++6
-Breaks: libxgc-camera-dev (<< 0.1.0-11~)
-Conflicts: libxgc2-camera-dev
-Replaces: libxgc-camera-dev (<< 0.1.0-11~), libxgc2-camera-dev
 Description: XGC camera capture runtime for Linux
  Shared library for single-plane and multi-plane V4L2 capture.
-EOF
+CTL
 printf '%s\n' 'activate-noawait ldconfig' >"${runtime_root}/DEBIAN/triggers"
-printf '%s\n' 'libxgc2_camera 0 libxgc-camera0 (>= 0.1.0-11~)' >"${runtime_root}/DEBIAN/shlibs"
+printf '%s\n' "libxgc_camera 1 ${runtime_name} (>= ${package_base_version}~)" >"${runtime_root}/DEBIAN/shlibs"
 
-cat >"${pkg_root}/DEBIAN/control" <<EOF
+cat >"${pkg_root}/DEBIAN/control" <<CTL
 Package: ${package_name}
 Version: ${version}
 Section: libdevel
@@ -124,15 +127,19 @@ Conflicts: libxgc2-camera-dev
 Replaces: libxgc2-camera-dev
 Description: XGC camera development files and diagnostic tool
  C++14 headers, CMake, pkg-config and a standalone V4L2 inspector.
-EOF
+CTL
 
 find "$pkg_root" "$runtime_root" -type d -exec chmod 0755 {} +
 find "$pkg_root" "$runtime_root" -type f -exec chmod 0644 {} +
-chmod 0755 "${pkg_root}/usr/bin/xgc2-camera-inspect" "${runtime_root}${libdir}/$real"
+chmod 0755 "${pkg_root}/usr/bin/xgc-camera-inspect" "${runtime_root}${libdir}/$real"
 for root in "$runtime_root" "$pkg_root"; do
   name="$(awk '/^Package: / { print $2 }' "$root/DEBIAN/control")"
   archive="${output_dir}/${name}_${version}_${arch}.deb"
   fakeroot dpkg-deb --build "$root" "$archive" >/dev/null
+  if dpkg-deb -c "$archive" | grep -qi 'xgc2'; then
+    echo "Legacy xgc2 path leaked into ${archive}" >&2
+    exit 1
+  fi
   dpkg-deb -I "$archive"
 done
 echo "Debian artifacts written to ${output_dir}"

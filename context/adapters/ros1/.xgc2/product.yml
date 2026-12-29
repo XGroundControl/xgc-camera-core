@@ -1,7 +1,7 @@
 schema: xgc2.product.v1
 id: xgc-camera-context-ros1
 name: XGC Camera Context for ROS1
-version: 1.0.0-2
+version: 1.0.0-3
 kind: ros1-apt
 summary: Noetic camera context, publication records and ROS CameraInfo conversion.
 ros:
@@ -12,7 +12,7 @@ apt:
   distribution: focal
   install: [ros-noetic-xgc-camera-context]
   packages: [ros-noetic-xgc-camera-context]
-  depends: [python3, python3-yaml, python3-xgc-camera-contract (>= 1.0.0-2)]
+  depends: [python3, python3-yaml, python3-xgc-camera-contract (>= 1.0.0-3)]
 usage:
   install: sudo apt install ros-noetic-xgc-camera-context
   smoke_test: /opt/ros/noetic/lib/xgc_camera_ros1/resolve_camera_context.py --help
@@ -30,4 +30,4 @@ release:
   requires: [xgc-camera-contract]
   dependency_policy: {xgc-camera-contract: verify}
   apt_versions:
-    focal: 1.0.0-2
+    focal: 1.0.0-3

@@ -19,6 +19,7 @@ root,deb=map(Path,sys.argv[1:])
 metadata=yaml.safe_load(Path('.xgc2/product.yml').read_text())
 name,=metadata['apt']['packages']
 for field,want in [('Package',name),('Architecture','all'),('Version',metadata['version']),
+                   ('Maintainer','XGroundControl Maintainers <apt@xgroundcontrol.com>'),
                    ('Depends',', '.join(metadata['apt']['depends']))]:
     assert subprocess.check_output(['dpkg-deb','-f',deb,field],text=True).strip()==want
 files={root/'usr/share/doc'/name/'copyright':Path('LICENSE')}

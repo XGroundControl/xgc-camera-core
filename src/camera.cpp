@@ -1,4 +1,4 @@
-#include <xgc2/camera/camera.hpp>
+#include <xgc/camera/camera.hpp>
 
 #include "internal.hpp"
 
@@ -8,7 +8,7 @@
 #include <limits>
 #include <utility>
 
-namespace xgc2 {
+namespace xgc {
 namespace camera {
 
 CameraError::CameraError(ErrorCode code, const std::string &message, int system_errno)
@@ -290,4 +290,4 @@ CaptureMode capture_mode_from_string(const std::string &value) {
 }
 
 } // namespace camera
-} // namespace xgc2
+} // namespace xgc

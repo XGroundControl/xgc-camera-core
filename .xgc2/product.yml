@@ -7,24 +7,24 @@ apt:
   install:
   - libxgc-camera-dev
   packages:
-  - libxgc-camera0
+  - libxgc-camera1
   - libxgc-camera-dev
 id: xgc-camera-core
 kind: toolchain-apt
 name: Camera Core
 ownership:
   paths:
-  - /usr/include/xgc2/camera
-  - /usr/lib/*/libxgc2_camera.so*
-  - /usr/lib/*/cmake/xgc2_camera
-  - /usr/lib/*/pkgconfig/xgc2-camera.pc
-  - /usr/bin/xgc2-camera-inspect
+  - /usr/include/xgc/camera
+  - /usr/lib/*/libxgc_camera.so*
+  - /usr/lib/*/cmake/xgc_camera
+  - /usr/lib/*/pkgconfig/xgc-camera.pc
+  - /usr/bin/xgc-camera-inspect
 release:
   apt_versions:
-    bionic: 0.1.0-12~bionic
-    focal: 0.1.0-12~focal
-    jammy: 0.1.0-12~jammy
-    noble: 0.1.0-12~noble
+    bionic: 0.1.0-13~bionic
+    focal: 0.1.0-13~focal
+    jammy: 0.1.0-13~jammy
+    noble: 0.1.0-13~noble
   ci_workflow: ci.yml
   ref: main
   repository: XGroundControl/xgc-camera-core
@@ -37,16 +37,16 @@ usage:
     sudo apt install libxgc-camera-dev
 
     '
-  notes: 'Runtime programs link libxgc2_camera.so.0 from libxgc-camera0.
+  notes: 'Runtime programs link libxgc_camera.so.1 from libxgc-camera1.
 
-    CMake consumers use find_package(xgc2_camera REQUIRED CONFIG) and link
+    CMake consumers use find_package(xgc_camera REQUIRED CONFIG) and link
 
-    xgc2::camera. This product is intentionally independent of ROS, Catkin,
+    xgc::camera. This product is intentionally independent of ROS, Catkin,
 
     image decoders, simulators, and device-specific platform integrations.
 
     '
-  smoke_test: 'xgc2-camera-inspect --synthetic --format nv12 --mode multi --capture 2
+  smoke_test: 'xgc-camera-inspect --synthetic --format nv12 --mode multi --capture 2
 
     '
-version: 0.1.0-12
+version: 0.1.0-13
