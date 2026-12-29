@@ -1,0 +1,80 @@
+name: camera-contract-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        description: Expected .xgc2/product.yml version
+        required: true
+        type: string
+      expected_source_sha:
+        description: Expected source commit SHA
+        required: true
+        type: string
+      prepare_action:
+        description: Release-train action
+        required: false
+        default: release
+        type: choice
+        options: [release, compatibility-verify]
+      apt_overlay_url:
+        description: Optional release-scoped staging APT base URL
+        required: false
+        default: ""
+        type: string
+      dependency_set_digest:
+        description: SHA256 of the resolved release-train dependency set
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: amd64
+            runner: ubuntu-24.04
+          - architecture: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      PRODUCT: xgc-camera-contract
+      TARGET_ARCH: ${{ matrix.architecture }}
+      XGC2_EXPECTED_VERSION: ${{ inputs.expected_version }}
+      XGC2_EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+      XGC2_PREPARE_ACTION: ${{ inputs.prepare_action }}
+      XGC2_APT_OVERLAY_URL: ${{ inputs.apt_overlay_url }}
+      XGC2_DEPENDENCY_SET_DIGEST: ${{ inputs.dependency_set_digest }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate camera workflow routing and release guards
+        run: /usr/bin/python3 -B context/packaging/test_workflow.py
+      - name: Prepare package and validate the installed interface on Focal
+        run: context/packaging/workflow.sh
+      - name: Record tested package bytes for central staging
+        run: |
+          set -euo pipefail
+          python3 .xgc2/scripts/xgc2_artifact_manifest.py build \
+            --deb-dir debs --output-dir .ci/build-manifests \
+            --product "$PRODUCT" --product-version "$XGC2_EXPECTED_VERSION" \
+            --distribution focal --architecture "$TARGET_ARCH" \
+            --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" \
+            --ci-workflow "$GITHUB_WORKFLOW" --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: inputs.prepare_action == 'release' || inputs.prepare_action == 'compatibility-verify'
+        with:
+          name: ${{ env.PRODUCT }}-focal-${{ matrix.architecture }}
+          path: |
+            debs/*.deb
+            .ci/build-manifests/*.json
+          if-no-files-found: error
+          retention-days: 14
+          include-hidden-files: true

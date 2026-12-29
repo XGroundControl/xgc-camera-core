@@ -1,0 +1,42 @@
+name: camera-contract-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'context/**'
+      - '!context/adapters/**'
+      - '.github/workflows/camera-contract-ci.yml'
+      - '.github/workflows/camera-contract-release.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'context/**'
+      - '!context/adapters/**'
+      - '.github/workflows/camera-contract-ci.yml'
+      - '.github/workflows/camera-contract-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate camera workflow routing and release guards
+        run: /usr/bin/python3 -B context/packaging/test_workflow.py
+      - name: Test installed package in Focal
+        env:
+          PRODUCT: xgc-camera-contract
+          TARGET_ARCH: amd64
+          XGC2_PREPARE_ACTION: ci
+        run: context/packaging/workflow.sh
